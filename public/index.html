@@ -428,7 +428,7 @@ function applyLang(){setTimeout(paintSrv,0);if(!I18N[S.lang])S.lang='id';documen
 function langPop(a,o){pop(a,Object.keys(LD).map(k=>({l:LD[k]+(k==='id'?' (Default)':''),on:k===S.lang,f:()=>{S.lang=k;save();applyLang();if(cv==='app')renderHead();if(cv==='set')renderSettings()}})),o)}
 $('#lgb').onclick=e=>langPop(e.currentTarget);
 /* ---------- auth (backend privat, lihat server.js) ---------- */
-const SERVER_URL='http://localhost:3000';/* alamat backend (server.js). Untuk APK ganti dengan alamat server HTTPS Anda, mis. 'https://zimi.domainanda.com' */
+const SERVER_URL='https://zimibackend-production.up.railway.app';
 let BASE=null,srvOk=null;
 async function pingBase(b){try{const c=new AbortController(),m=setTimeout(()=>c.abort(),4000);const r=await fetch(b+'/api/health',{signal:c.signal});clearTimeout(m);const j=await r.json();return !!(j&&j.app==='zimi')}catch(e){return false}}
 async function baseUrl(){if(BASE!==null)return BASE;if(/^https?:$/.test(location.protocol)&&await pingBase('')){srvOk=true;return BASE=''}const sv=SERVER_URL.replace(/\/$/,'');if(await pingBase(sv)){srvOk=true;return BASE=sv}srvOk=false;throw new Error('srv')}
