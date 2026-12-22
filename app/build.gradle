@@ -22,6 +22,6 @@ android {
     }
 
     sourceSets {
-        main.assets.srcDirs = ['src/main/assets', '../../public']
+        main.assets.srcDirs = ['src/main/assets', '../public']
     }
 }
