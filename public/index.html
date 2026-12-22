@@ -640,7 +640,7 @@ async function readStream(res,onDelta){const rd=res.body.getReader(),dec=new Tex
 
 /* ---------- suara otomatis jawaban AI ---------- */
 async function speakReply(reply){
- const spoken=String(reply||'').replace(/```[\\s\\S]*?```/g,'Kode tersedia pada jawaban teks.').trim();
+ const spoken=String(reply||'').replace(/```[\s\S]*?```/g,'Kode tersedia pada jawaban teks.').trim();
  if(!spoken)return;
  const response=await fetch((await baseUrl())+'/api/voice',{
   method:'POST',
