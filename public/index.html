@@ -638,6 +638,25 @@ let abortC=null;
 async function llm(msgs,tools){const P=PROV[S.prov],body={model:curModel(),messages:msgs,stream:true,stream_options:{include_usage:true}};if(tools&&tools.length)body.tools=tools;let res;try{res=await fetch((await baseUrl())+'/api/chat/'+S.prov,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.token},body:JSON.stringify(body),signal:abortC.signal})}catch(e){if(e.name==='AbortError')throw e;{const n=srvName();BASE=null;throw new Error(t('neterr')+' ('+n+')')}}if(!res.ok){const j=await res.json().catch(()=>({}));throw apiErr((j.error&&j.error.message)||j.message||('HTTP '+res.status),res.status,res,j)}return res}
 async function readStream(res,onDelta){const rd=res.body.getReader(),dec=new TextDecoder(),tools={};let buf='',usage=null;for(;;){const{done,value}=await rd.read();if(done)break;buf+=dec.decode(value,{stream:true});let i;while((i=buf.indexOf('\n'))>=0){const line=buf.slice(0,i).trim();buf=buf.slice(i+1);if(!line.startsWith('data:'))continue;const d=line.slice(5).trim();if(d==='[DONE]')continue;let j;try{j=JSON.parse(d)}catch(e){continue}if(j.usage)usage=j.usage;if(j.error)throw apiErr(j.error.message||'Galat',j.error.code,null,j);const ch=j.choices&&j.choices[0];if(!ch)continue;const dl=ch.delta||{};if(dl.content)onDelta(dl.content);(dl.tool_calls||[]).forEach(tc=>{const t=tools[tc.index||0]=tools[tc.index||0]||{id:'',name:'',args:''};if(tc.id)t.id=tc.id;if(tc.function){if(tc.function.name)t.name+=tc.function.name;if(tc.function.arguments)t.args+=tc.function.arguments}})}}return{tools:Object.values(tools),usage}}
 
+/* ---------- suara otomatis jawaban AI ---------- */
+async function speakReply(reply){
+ const spoken=String(reply||'').replace(/```[\\s\\S]*?```/g,'Kode tersedia pada jawaban teks.').trim();
+ if(!spoken)return;
+ const response=await fetch((await baseUrl())+'/api/voice',{
+  method:'POST',
+  headers:{'Content-Type':'application/json',Authorization:'Bearer '+S.token},
+  body:JSON.stringify({text:spoken,provider:S.prov,model:curModel(),voiceId:'U3dExJoUNcmTY5H6GMuG'})
+ });
+ if(!response.ok){
+  const data=await response.json().catch(()=>({}));
+  throw new Error(data.message||data.error||('TTS HTTP '+response.status));
+ }
+ const audioUrl=URL.createObjectURL(await response.blob());
+ const player=new Audio(audioUrl);
+ player.onended=()=>URL.revokeObjectURL(audioUrl);
+ player.onerror=()=>URL.revokeObjectURL(audioUrl);
+ await player.play();
+}
 /* ---------- kirim ---------- */
 let busy=false;
 const MP={ramah:'Bersikap ramah, hangat, dan bersahabat.',lembut:'Bersikap lembut, sabar, dan empatik dengan bahasa yang menenangkan.',tegas:'Bersikap tegas dan lugas; beri arahan pasti tanpa bertele-tele.',profesional:'Bersikap profesional: formal, rapi, dan terstruktur.',kasar:'Bersikap blak-blakan dan keras tanpa basa-basi; boleh sarkastik ringan, tetapi jangan menghina pengguna atau kelompok mana pun.',cepat:'Jawab sesingkat mungkin, langsung ke inti.',kode:'MODE KODE: fokus penuh pada kode. Beri kode lengkap, benar, dan siap jalan; penjelasan secukupnya, tanpa basa-basi. Pilih solusi sederhana dan rapi.'};
@@ -672,7 +691,7 @@ async function send(){if(busy)return;if(limitActive()){limShown=true;$('#lim').c
     for(const cl of calls){const en=tl.find(x=>x.def.function.name===cl.name),s=P.add('Memanggil '+(en?en.label:cl.name));let o;try{if(!en)throw new Error('Alat tidak dikenal');let a;try{a=JSON.parse(cl.args)}catch(_){a={}}o=await mcpCall(en,a);s.ok('Selesai: '+en.label)}catch(e){o='Galat: '+e.message;s.err('Gagal: '+(en?en.label:cl.name))}msgs.push({role:'tool',tool_call_id:cl.id,content:o})}continue}
    break}
   if(!text.trim())text='(Model tidak memberi jawaban.)';
-  clearTimeout(raf);if(/```/.test(text)){const s2=P.add('Menyiapkan berkas dan pratinjau');await sleep(300);s2.ok('Berkas siap diunduh'+(/```(html|svg)/i.test(text)?' · pratinjau langsung tersedia':''))}P.end(true);tokAdd(tkN);fin({r:'a',t:text,src:srcs.map(s=>({title:s.title,url:s.url}))});
+  clearTimeout(raf);if(/```/.test(text)){const s2=P.add('Menyiapkan berkas dan pratinjau');await sleep(300);s2.ok('Berkas siap diunduh'+(/```(html|svg)/i.test(text)?' · pratinjau langsung tersedia':''))}P.end(true);tokAdd(tkN);fin({r:'a',t:text,src:srcs.map(s=>({title:s.title,url:s.url}))});speakReply(text).catch(e=>toast('Suara gagal diputar: '+e.message));
   if(S.set.notif&&document.hidden&&window.Notification&&Notification.permission==='granted')new Notification('Zimi',{body:text.slice(0,100)})
  }catch(x){clearTimeout(raf);
   if(x.name==='AbortError'){P.end(false,'Dihentikan');tokAdd(tkN);if(text.trim())fin({r:'a',t:text});else live.remove()}
