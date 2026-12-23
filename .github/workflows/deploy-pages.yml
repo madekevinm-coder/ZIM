@@ -7,13 +7,16 @@ on:
       - 'manifest.webmanifest'
       - '.github/workflows/deploy-pages.yml'
   workflow_dispatch:
+
 permissions:
   contents: read
   pages: write
   id-token: write
+
 concurrency:
   group: pages
   cancel-in-progress: true
+
 jobs:
   deploy:
     environment:
@@ -28,10 +31,15 @@ jobs:
             -H "Accept: application/vnd.github+json" \
             https://api.github.com/repos/madekevinm-coder/ZIM/tarball/main \
             | tar -xz --strip-components=1 -C site
-      - uses: actions/configure-pages@v5
-        with:
-      - uses: actions/upload-pages-artifact@v3
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - id: deployment
+
+      - name: Deploy website
+        id: deployment
         uses: actions/deploy-pages@v4
