@@ -245,6 +245,39 @@ html,body{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;overscro
 </style>
 </head>
 <body>
+<style id="zimi-maintenance-style">
+html,body{background:#f5f7fb!important}
+body>#zimi-maintenance{position:fixed;inset:0;z-index:2147483647;display:grid;place-items:center;padding:24px;background:radial-gradient(ellipse at 15% 10%,rgba(59,130,246,.13),transparent 38%),radial-gradient(ellipse at 90% 90%,rgba(99,102,241,.10),transparent 36%),#f5f7fb;color:#111827;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;overflow:auto}
+body>#zimi-maintenance~*{visibility:hidden!important;pointer-events:none!important}
+#zimi-maintenance .zm-card{width:min(100%,460px);padding:clamp(28px,6vw,46px);border:1px solid rgba(255,255,255,.9);border-radius:30px;background:rgba(255,255,255,.88);box-shadow:0 24px 80px rgba(15,23,42,.10),inset 0 1px 0 #fff;text-align:center;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px)}
+#zimi-maintenance .zm-mark{width:58px;height:58px;margin:0 auto 25px;border-radius:19px;display:grid;place-items:center;background:linear-gradient(145deg,#2563eb,#4f46e5);box-shadow:0 12px 28px rgba(37,99,235,.25);color:white;font-size:25px;font-weight:750;letter-spacing:-2px}
+#zimi-maintenance .zm-pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:99px;background:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:750;letter-spacing:1.3px;text-transform:uppercase}
+#zimi-maintenance .zm-dot{width:7px;height:7px;border-radius:50%;background:#3b82f6;box-shadow:0 0 0 4px rgba(59,130,246,.12);animation:zm-pulse 1.6s infinite}
+#zimi-maintenance h1{margin:20px 0 8px;font-size:clamp(25px,6vw,32px);line-height:1.2;letter-spacing:-1.1px;font-weight:760}
+#zimi-maintenance .zm-sub{margin:0;color:#64748b;font-size:15px;line-height:1.7}
+#zimi-maintenance .zm-version{display:inline-block;margin:24px 0 22px;padding:8px 13px;border:1px solid #e2e8f0;border-radius:12px;color:#475569;font-size:12px;font-weight:650;letter-spacing:.3px;background:#f8fafc}
+#zimi-maintenance .zm-exit{display:flex;width:100%;min-height:50px;align-items:center;justify-content:center;gap:10px;border:0;border-radius:16px;background:#111827;color:#fff;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 8px 18px rgba(15,23,42,.16);transition:transform .18s,background .18s}
+#zimi-maintenance .zm-exit:active{transform:scale(.985);background:#263449}
+#zimi-maintenance .zm-note{margin:15px 0 0;color:#94a3b8;font-size:12px}
+#zimi-maintenance .zm-count{font-variant-numeric:tabular-nums;color:#64748b;font-weight:700}
+@keyframes zm-pulse{50%{box-shadow:0 0 0 7px rgba(59,130,246,0)}}
+@media(prefers-reduced-motion:reduce){#zimi-maintenance *{animation:none!important;transition:none!important}}
+</style>
+<div id="zimi-maintenance" role="dialog" aria-modal="true" aria-labelledby="zm-title">
+ <main class="zm-card">
+  <div class="zm-mark" aria-hidden="true">Z</div>
+  <div class="zm-pill"><span class="zm-dot"></span> Maintenance</div>
+  <h1 id="zm-title">Zimi Sedang diperbarui</h1>
+  <p class="zm-sub">Untuk Versi Yang Lebih Baru</p>
+  <div class="zm-version">VERSION&nbsp; 13.0.1</div>
+  <button class="zm-exit" id="zm-exit" type="button"><span>Keluar dari Web</span><span aria-hidden="true">↗</span></button>
+  <p class="zm-note">Halaman ini akan tertutup otomatis dalam <span class="zm-count" id="zm-count">15</span> detik.</p>
+ </main>
+</div>
+<script id="zimi-maintenance-script">
+(()=>{const leave=()=>{try{window.close()}catch(e){}setTimeout(()=>{try{location.replace("about:blank")}catch(e){location.href="about:blank"}},180)};const b=document.getElementById("zm-exit");if(b)b.addEventListener("click",leave);let n=15;const c=document.getElementById("zm-count");const timer=setInterval(()=>{n-=1;if(c)c.textContent=String(Math.max(0,n));if(n<=0){clearInterval(timer);leave()}},1000);document.addEventListener("keydown",e=>{if(e.key!=="Tab"&&e.key!=="Enter"&&e.key!==" "){e.preventDefault();e.stopImmediatePropagation()}},true);document.addEventListener("click",e=>{if(!e.target.closest("#zimi-maintenance")){e.preventDefault();e.stopImmediatePropagation()}},true)})();
+</script>
+
 <div class="orbs"><i></i><i></i><i></i></div>
 <svg width="0" height="0" style="position:absolute"><defs>
 <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
